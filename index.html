@@ -1,74 +1,518 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>RufinoMath - Agilidad Mental</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              rufinoRed: '#7A0000',
-              rufinoBlue: '#0E0266',
-            },
-            animation: {
-              'pulse-fast': 'pulse-fast 0.6s ease-in-out infinite',
-            },
-            keyframes: {
-              'pulse-fast': {
-                '0%, 100%': { transform: 'scale(1)' },
-                '50%': { transform: 'scale(1.05)' },
-              }
-            }
-          }
-        }
-      }
-    </script>
-    <style>
-        body, html { 
-          margin: 0;
-          padding: 0;
-          height: 100%;
-          width: 100%;
-          background-color: #f8fafc; /* slate-50 */
-          font-family: 'Inter', sans-serif;
-          overflow-x: hidden;
-        }
-        #root {
-          min-height: 100vh;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-          -webkit-appearance: none;
-          margin: 0;
-        }
-        input[type=number] {
-          -moz-appearance: textfield;
-        }
-    </style>
-    <script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@19.2.3",
-    "react-dom": "https://esm.sh/react-dom@19.2.3",
-    "react-dom/client": "https://esm.sh/react-dom@19.2.3/client",
-    "@google/genai": "https://esm.sh/@google/genai@1.38.0",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
-    "react/": "https://esm.sh/react@^19.2.4/"
-  }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herramientas para docentes — Héctor Escamilla</title>
+<meta name="description" content="Aplicaciones gratuitas para analizar datos, evaluar, enseñar, crear contenido y gestionar documentos: en el navegador o en el computador, sin registro.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f3d5e%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22%3EHE%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --fondo:#f7f6f2; --tinta:#1c2430; --suave:#5d6775; --borde:#e3e1da; --blanco:#fff;
+  --azul:#0f3d5e; --acento:#d9622b;
+  --c-analizar:#2563eb; --c-evaluar:#c2410c; --c-ensenar:#7c3aed; --c-crear:#db2777; --c-documentos:#b91c1c; --c-planear:#0f766e; --c-practicar:#ca8a04;
 }
-</script>
-<link rel="stylesheet" href="/index.css">
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:var(--fondo);line-height:1.55}
+a{color:inherit}
+.contenedor{max-width:1160px;margin:0 auto;padding:0 20px}
+
+/* Encabezado */
+header.hero{background:var(--azul);color:#fff;padding:46px 0 40px;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(217,98,43,.35),transparent 65%)}
+.hero .kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin:0 0 8px}
+.hero h1{font-size:clamp(28px,4.2vw,44px);line-height:1.15;margin:0 0 12px;max-width:760px;font-weight:750}
+.hero p{max-width:680px;margin:0;font-size:17px;opacity:.9}
+.hero .sellos{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;position:relative;z-index:1}
+.hero .sellos span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:4px 12px;font-size:13.5px}
+
+/* Intenciones (navegación) */
+.intenciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:-26px auto 0;position:relative;z-index:2}
+.intencion{background:var(--blanco);border:1px solid var(--borde);border-radius:12px;padding:12px 14px;text-decoration:none;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 16px rgba(15,61,94,.07);transition:transform .12s,box-shadow .12s;border-top:4px solid var(--c)}
+.intencion:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,61,94,.12)}
+.intencion .verbo{font-weight:700;font-size:15.5px}
+.intencion .para{font-size:12.5px;color:var(--suave)}
+.intencion .cuenta{font-size:12px;color:var(--c);font-weight:600;margin-top:2px}
+
+/* Filtros */
+.filtros{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:28px 0 8px;padding:12px 14px;background:var(--blanco);border:1px solid var(--borde);border-radius:12px;position:sticky;top:8px;z-index:5}
+.filtros input[type=search]{flex:1;min-width:200px;border:1px solid var(--borde);border-radius:8px;padding:8px 12px;font:inherit;background:var(--fondo)}
+.grupo-chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--borde);background:var(--blanco);border-radius:20px;padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--tinta)}
+.chip.act{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.chk{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--suave)}
+
+/* Secciones */
+section.cat{padding-top:22px;scroll-margin-top:80px}
+.cat-cab{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cat-ic{width:34px;height:34px;font-size:18px!important;flex-shrink:0;border-radius:12px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 12%,white);color:var(--c)}
+.cat-cab h2{margin:0;font-size:18px}
+.cat-cab p{margin:0;color:var(--suave);font-size:13.5px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tarjeta{background:var(--blanco);border:1px solid var(--borde);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative}
+.tarjeta.disp{border-left:4px solid var(--c)}
+.tarjeta.prox{background:#fbfaf7;border-style:dashed}
+.tarjeta .fila{display:flex;align-items:center;gap:10px}
+.tarjeta .ic{font-size:26px}
+.tarjeta h3{margin:0;font-size:17px;flex:1}
+.estado{font-size:11.5px;font-weight:700;letter-spacing:.03em;border-radius:20px;padding:2px 9px;white-space:nowrap}
+.estado.ok{background:#dcfce7;color:#166534}
+.estado.pr{background:#f1f0ea;color:#6b6b63}
+.tarjeta .que{margin:0;color:var(--tinta);font-size:14.5px}
+.tarjeta .usos{margin:0;padding-left:18px;color:var(--suave);font-size:13.5px}
+.tarjeta .usos li{margin:2px 0}
+.etiquetas{display:flex;flex-wrap:wrap;gap:5px}
+.et{font-size:11.5px;border-radius:5px;padding:1px 7px;background:var(--fondo);color:var(--suave);border:1px solid var(--borde)}
+.atajos{display:flex;flex-wrap:wrap;gap:6px}
+.atajos a{font-size:12.5px;text-decoration:none;border:1px solid var(--borde);border-radius:6px;padding:3px 8px;background:var(--fondo)}
+.atajos a:hover{border-color:var(--c);color:var(--c)}
+.botones{display:flex;gap:8px;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px;background:var(--c);color:#fff;border:1px solid var(--c)}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:var(--blanco);color:var(--tinta);border-color:var(--borde);font-weight:500}
+.btn.sec:hover{border-color:var(--c);color:var(--c);filter:none}
+.prox .botones .nota{font-size:13px;color:var(--suave)}
+.et.pc{background:#eef4ff;color:#1e3a8a;border-color:#c7d7fb}
+.botones .nota{font-size:12.5px;color:var(--suave);align-self:center}
+.vacio{display:none;text-align:center;color:var(--suave);padding:40px 10px}
+
+/* Lista compacta de herramientas */
+.lista{background:var(--blanco);border:1px solid var(--borde);border-radius:12px;list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:28px minmax(150px,230px) 1fr auto;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--borde);position:relative;border-left:3px solid transparent}
+.item:last-child{border-bottom:0}
+.item:hover,.item:focus-within{background:#faf9f5;border-left-color:var(--c)}
+.item .ic{font-size:18px;text-align:center}
+.item .nom{font-weight:650;font-size:14.5px;text-decoration:none;color:var(--tinta)}
+.item a.nom:hover{color:var(--c);text-decoration:underline}
+.item .corta{color:var(--suave);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.item .enls{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:12.5px}
+.item .enls a{text-decoration:none;border:1px solid var(--borde);border-radius:6px;padding:1px 7px;background:var(--fondo)}
+.item .enls a:hover{border-color:var(--c);color:var(--c)}
+.item .enls .mini{color:var(--suave)}
+.item.prox{opacity:.65}
+.item.prox .nom{font-weight:500}
+.detalle{display:none;position:absolute;left:52px;top:100%;z-index:20;max-width:560px;background:var(--tinta);color:#fff;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none}
+.detalle ul{margin:4px 0 0;padding-left:16px;opacity:.85}
+.item:hover .detalle,.item:focus-within .detalle{display:block}
+@media (max-width:720px){
+  .item{grid-template-columns:24px 1fr;row-gap:2px}
+  .item .corta{grid-column:2;white-space:normal}
+  .item .enls{grid-column:2;flex-wrap:wrap}
+  .detalle{display:none!important}
+}
+
+/* Ruta sugerida */
+.ruta{background:var(--blanco);border:1px solid var(--borde);border-radius:14px;padding:20px;margin-top:40px}
+.ruta h2{margin:0 0 4px;font-size:20px}
+.ruta>p{margin:0 0 14px;color:var(--suave)}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:p}
+.paso{counter-increment:p;background:var(--fondo);border-radius:10px;padding:12px 14px;font-size:14px;position:relative;padding-top:34px}
+.paso::before{content:counter(p);position:absolute;top:10px;left:14px;width:20px;height:20px;border-radius:50%;background:var(--azul);color:#fff;font-size:12px;display:grid;place-items:center;font-weight:700}
+.paso b{display:block}
+.paso a{color:var(--azul);font-weight:600}
+
+footer{margin-top:50px;padding:26px 0 40px;border-top:1px solid var(--borde);color:var(--suave);font-size:14px}
+footer .col{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media (max-width:640px){
+  header.hero{padding:34px 0 40px}
+  .filtros{position:static}
+  .rejilla{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.intencion{transition:none}}
+
+/* Directorio */
+.tabla-wrap{background:var(--blanco);border:1px solid var(--borde);border-radius:14px;overflow:auto}
+table.dir{border-collapse:collapse;width:100%;font-size:14px}
+table.dir th,table.dir td{padding:9px 12px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:top}
+table.dir th{background:#f1efe9;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave);position:sticky;top:0}
+table.dir tr:last-child td{border-bottom:0}
+table.dir tr:hover td{background:#faf9f5}
+table.dir .rep{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:600;white-space:nowrap}
+table.dir .fecha{white-space:nowrap;color:var(--suave);font-size:13px}
+table.dir .enl{white-space:nowrap}
+table.dir .enl a{display:inline-block;text-decoration:none;border:1px solid var(--borde);border-radius:6px;padding:2px 9px;font-size:13px;margin:0 4px 4px 0;background:var(--fondo)}
+table.dir .enl a:hover{border-color:var(--azul);color:var(--azul)}
+table.dir .vac{color:var(--suave);font-style:italic}
+@media (max-width:640px){table.dir .fecha{display:none}table.dir th:nth-child(3){display:none}}
+</style>
 </head>
 <body>
-    <div id="root"></div>
-<script type="module" src="/index.tsx"></script>
+
+<header class="hero">
+  <div class="contenedor">
+    <p class="kicker">Héctor Escamilla · Docente de matemáticas</p>
+    <h1>Herramientas digitales para enseñar, evaluar y trabajar mejor</h1>
+    <p>Aplicaciones gratuitas, en el navegador o en tu computador, organizadas según lo que necesitas hacer.</p>
+    <div class="sellos"><span>🔒 Tus archivos y datos no salen de tu equipo</span><span>✨ Sin registro</span><span>💸 Gratis</span><span>📱 También en el celular</span><span>💻 Apps de escritorio para Windows</span></div>
+  </div>
+</header>
+
+<main class="contenedor">
+  <nav class="intenciones" id="intenciones" aria-label="¿Qué necesitas hacer?"></nav>
+
+  <div class="filtros" role="search">
+    <input type="search" id="buscar" placeholder="Buscar: «unir PDF», «chi-cuadrado», «Moodle», «firma»…" aria-label="Buscar herramienta">
+    <div class="grupo-chips" id="publico" aria-label="Filtrar por público">
+      <button class="chip act" data-p="todos">Todos</button>
+      <button class="chip" data-p="docentes">Para docentes</button>
+      <button class="chip" data-p="estudiantes">Para estudiantes</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="soloDisp"> Solo disponibles</label>
+  </div>
+
+  <div id="catalogo"></div>
+  <div class="vacio" id="vacio">No hay herramientas que coincidan con la búsqueda.</div>
+
+  <section class="cat directorio" id="directorio" style="--c:var(--azul)">
+    <div class="cat-cab"><span class="cat-ic" aria-hidden="true">🗃</span><div><h2>Todos mis repositorios</h2><p>Acceso directo a cada repositorio: el sitio publicado y el código en GitHub. Ordenados del más reciente al más antiguo.</p></div></div>
+    <div class="tabla-wrap"><table class="dir"><thead><tr><th>Repositorio</th><th>Qué es</th><th>Actualizado</th><th>Abrir</th></tr></thead><tbody id="tablaRepos"></tbody></table></div>
+  </section>
+
+  <section class="ruta" aria-labelledby="rutaTit">
+    <h2 id="rutaTit">Un ciclo de evaluación con estas herramientas</h2>
+    <p>Así se conectan las herramientas a lo largo de un corte académico.</p>
+    <div class="pasos">
+      <div class="paso"><b>Diseña</b>Crea preguntas con valores aleatorios en <a href="https://hectorescamillamath.github.io/PreguntasMoodle/">PreguntasMoodle</a>.</div>
+      <div class="paso"><b>Aplica</b>Impórtalas en Moodle o imprime versiones A, B y C con su clave.</div>
+      <div class="paso"><b>Recoge</b>Une, ordena o comprime los trabajos escaneados con las <a href="https://hectorescamillamath.github.io/pdfs/">Herramientas PDF</a>.</div>
+      <div class="paso"><b>Analiza</b>Estudia los resultados del grupo en <a href="https://hectorescamillamath.github.io/statista/">EstadísticaWeb</a>.</div>
+      <div class="paso"><b>Retroalimenta</b>Comparte resultados y ajusta la siguiente evaluación.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="contenedor col">
+    <div><b>Herramientas para docentes</b><br>Creadas por Héctor Escamilla. Código abierto en GitHub.</div>
+    <div>Todas las aplicaciones procesan la información en tu navegador o en tu computador:<br>no se envían datos a servidores externos.</div>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   CATÁLOGO — para agregar o cambiar herramientas, edita esta lista.
+   estado: 'disponible' o 'proximamente'
+   ========================================================= */
+const BASE = 'https://hectorescamillamath.github.io/';
+
+const CATEGORIAS = [
+  { id: 'analizar',   ic: '📊', verbo: 'Analizar',   titulo: 'Analizar datos',            para: 'Comprender la información', intencion: 'Convertir datos en decisiones: describir, comparar grupos, buscar relaciones y comprobar hipótesis.' },
+  { id: 'evaluar',    ic: '📝', verbo: 'Evaluar',    titulo: 'Evaluar el aprendizaje',     para: 'Medir y retroalimentar', intencion: 'Diseñar evaluaciones justas y variadas, calificar con menos esfuerzo y dar seguimiento a cada estudiante.' },
+  { id: 'ensenar',    ic: '🧑‍🏫', verbo: 'Enseñar', titulo: 'Enseñar y explicar',         para: 'Hacer visible lo abstracto', intencion: 'Apoyar la explicación en clase con visualizaciones interactivas y dinámicas para el aula.' },
+  { id: 'practicar',  ic: '🎮', verbo: 'Practicar',  titulo: 'Practicar jugando',          para: 'Aprender con retos y juegos', intencion: 'Ejercitar el cálculo y los conceptos con juegos, retos de agilidad y material manipulable digital.' },
+  { id: 'crear',      ic: '🎬', verbo: 'Crear',      titulo: 'Crear contenido',            para: 'Producir material propio', intencion: 'Producir videos, animaciones, imágenes y recursos de calidad con menos tiempo de preparación.' },
+  { id: 'documentos', ic: '📄', verbo: 'Gestionar',  titulo: 'Gestionar documentos',       para: 'Resolver trámites rápido', intencion: 'Resolver tareas cotidianas con archivos sin pagar suscripciones ni subir documentos a internet.' },
+  { id: 'planear',    ic: '🗓', verbo: 'Planear',    titulo: 'Planear y organizar',        para: 'Ordenar el semestre', intencion: 'Organizar el curso y los recursos para no empezar de cero cada semestre.' }
+];
+
+const HERRAMIENTAS = [
+  {
+    cat: 'analizar', ic: '📈', nombre: 'EstadísticaWeb', estado: 'disponible', publico: ['docentes', 'estudiantes'],
+    url: BASE + 'statista/', ayuda: BASE + 'statista/manual.html',
+    que: 'Análisis estadístico al estilo SPSS, con interpretación de cada resultado en lenguaje sencillo y en formato APA.',
+    usos: ['Analizar notas y encuestas de un curso', 'Enseñar estadística con datos reales', 'Trabajos de investigación de los estudiantes'],
+    etiquetas: ['descriptivos', 'prueba t', 'ANOVA', 'chi-cuadrado', 'correlación', 'regresión', 'Cronbach', 'no paramétricas', 'gráficos', 'SPSS', 'Excel', 'CSV']
+  },
+  {
+    cat: 'evaluar', ic: '❓', nombre: 'PreguntasMoodle', estado: 'disponible', publico: ['docentes'],
+    url: BASE + 'PreguntasMoodle/', ayuda: BASE + 'PreguntasMoodle/ayuda.html',
+    que: 'Generador de preguntas con valores aleatorios: cada estudiante recibe una versión distinta.',
+    usos: ['Quices y parciales en Moodle (XML)', 'Exámenes impresos con versiones A, B, C y clave', 'Bancos de preguntas reutilizables'],
+    etiquetas: ['Moodle', 'XML', 'banco de preguntas', 'opción múltiple', 'numérica', 'LaTeX', 'examen', 'quiz']
+  },
+  {
+    cat: 'evaluar', ic: '🧠', nombre: 'Perfil Cognitivo', estado: 'disponible', publico: ['docentes', 'estudiantes'],
+    url: BASE + 'iqtest/', ayuda: BASE + 'iqtest/manual.html',
+    que: 'Prueba adaptativa por edad de seis habilidades (abstracto, numérico, verbal, visoespacial, memoria y velocidad) con informe de fortalezas y aspectos a fortalecer y un estimado orientativo de CI. Incluye pregrado y posgrado por área de formación.',
+    usos: ['Conocer el perfil de habilidades de cada estudiante', 'Planear el trabajo del grupo según su habilidad más débil', 'Construir normas locales por edad con el panel docente'],
+    atajos: [['Panel docente', BASE + 'iqtest/docente.html']],
+    etiquetas: ['razonamiento', 'CI', 'coeficiente intelectual', 'perfil', 'fortalezas', 'debilidades', 'memoria', 'matrices', 'series', 'edad', 'universitarios', 'posgrado', 'diagnóstico', 'CSV']
+  },
+  {
+    cat: 'evaluar', ic: '📒', nombre: 'Libro de calificaciones', estado: 'proximamente', publico: ['docentes'],
+    que: 'Notas por cortes con porcentajes, definitivas automáticas y la nota que necesita cada estudiante para aprobar.',
+    usos: ['Cierre de cortes', 'Seguimiento de estudiantes en riesgo', 'Estadísticas del grupo'],
+    etiquetas: ['notas', 'calificaciones', 'definitiva', 'Excel']
+  },
+  {
+    cat: 'evaluar', ic: '🧾', nombre: 'Generador de talleres', estado: 'proximamente', publico: ['docentes'],
+    que: 'Talleres y guías imprimibles con ejercicios distintos para cada estudiante y su solucionario.',
+    usos: ['Talleres en clase', 'Tareas individuales', 'Práctica antes de un parcial'],
+    etiquetas: ['taller', 'guía', 'ejercicios', 'solucionario', 'PDF']
+  },
+  {
+    cat: 'ensenar', ic: '🧊', nombre: 'Graficador 3D', estado: 'proximamente', publico: ['docentes', 'estudiantes'],
+    que: 'Superficies, curvas de nivel, gradientes y planos tangentes interactivos para cálculo multivariado.',
+    usos: ['Explicar funciones de dos variables', 'Visualizar derivadas parciales', 'Exploración autónoma de los estudiantes'],
+    etiquetas: ['cálculo multivariado', 'superficies', 'curvas de nivel', 'gradiente', '3D']
+  },
+  {
+    cat: 'ensenar', ic: '⏱', nombre: 'Herramientas para el aula', estado: 'proximamente', publico: ['docentes'],
+    que: 'Temporizador, selector aleatorio de estudiantes, armado de grupos y ruleta de preguntas para proyectar en clase.',
+    usos: ['Actividades con tiempo', 'Participación equitativa', 'Trabajo en grupos'],
+    etiquetas: ['temporizador', 'grupos', 'aleatorio', 'participación', 'clase']
+  },
+  {
+    cat: 'crear', ic: '🎞', nombre: 'HE Video', estado: 'disponible', publico: ['docentes'], escritorio: true,
+    ayuda: BASE + 'hevideo/', descarga: 'https://github.com/hectorescamillamath/hevideo/raw/main/descargas/HE-Video-0.4.1.zip',
+    que: 'Editor de video y audio para Windows: varias pistas en capas, máscaras, croma (pantalla verde), transiciones y fundido cruzado, limpieza de voz y exportación a MP4, MP3, WAV o M4A.',
+    usos: ['Editar videoclases y videos de YouTube', 'Poner tu cámara en un recuadro o círculo sobre la clase', 'Quitar ruido y nivelar el volumen de la voz'],
+    etiquetas: ['video', 'edición', 'audio', 'pistas', 'máscara', 'croma', 'pantalla verde', 'ruido', 'transiciones', 'fundido cruzado', 'crossfade', 'MP4', 'MP3', 'Shorts', 'FFmpeg', 'escritorio']
+  },
+  {
+    cat: 'crear', ic: '🖼', nombre: 'HE Imagen', estado: 'disponible', publico: ['docentes'], escritorio: true,
+    ayuda: BASE + 'heimagen/', descarga: 'https://github.com/hectorescamillamath/heimagen/raw/main/descargas/HE-Imagen-0.1.zip',
+    que: 'Editor de imágenes para Windows con IA local: quitar fondos, texto y logos con volumen 3D, luz 3D en fotos y fotos con movimiento 3D.',
+    usos: ['Miniaturas y portadas para videos', 'Recortar personas u objetos sin fondo', 'Material visual para clases y redes'],
+    etiquetas: ['imagen', 'foto', 'quitar fondo', 'IA', 'capas', 'texto 3D', 'relieve', 'luz 3D', 'paralaje', 'PNG', 'JPG', 'WEBP', 'PDF', 'escritorio']
+  },
+  {
+    cat: 'crear', ic: '🤸', nombre: 'HE Animate', estado: 'disponible', publico: ['docentes'], escritorio: true,
+    ayuda: BASE + 'heanimate/', descarga: 'https://github.com/hectorescamillamath/heanimate/raw/main/descargas/HE-Animate-0.2.zip',
+    que: 'Animación de personajes por piezas para Windows: despiece de ilustraciones, fotogramas clave, poses, movimientos automáticos que reaccionan a la voz y cámara.',
+    usos: ['Animar a tu personaje o avatar para las videoclases', 'Explicaciones animadas con objetos y textos', 'Exportar con fondo transparente o verde para HE Video y Manim'],
+    etiquetas: ['animación', 'personaje', 'avatar', 'marioneta', 'despiece', 'fotogramas clave', 'poses', 'voz', 'cámara', 'transparencia', 'GIF', 'MP4', 'escritorio']
+  },
+  {
+    cat: 'crear', ic: '🎭', nombre: 'HE Character', estado: 'disponible', publico: ['docentes'], escritorio: true,
+    ayuda: BASE + 'hecharacter/', descarga: 'https://github.com/hectorescamillamath/hecharacter/raw/main/descargas/HE-Character-0.1.zip',
+    que: 'Captura de movimiento con una sola cámara para Windows: tu cuerpo, tus gestos y tus manos mueven a un personaje por piezas, en vivo o desde un video grabado.',
+    usos: ['Presentar como Profe Ranger en vivo o en Meet y Zoom con la cámara virtual', 'Convertir una toma grabada en un video del personaje con fondo verde o transparente', 'Que los niños dibujen su personaje en una plantilla y lo muevan con su cuerpo'],
+    etiquetas: ['captura de movimiento', 'motion capture', 'mocap', 'avatar', 'personaje', 'cámara', 'webcam', 'gestos', 'expresiones', 'VTuber', 'cámara virtual', 'OBS', 'croma', 'transparencia', 'plantilla', 'niños', 'escritorio']
+  },
+  {
+    cat: 'crear', ic: '📱', nombre: 'HE Cam', estado: 'disponible', publico: ['docentes'], escritorio: true,
+    ayuda: BASE + 'hecam/', descarga: 'https://github.com/hectorescamillamath/hecam/raw/main/descargas/HE-Cam-0.2.zip',
+    que: 'Cualquier celular como cámara del computador, sin marcas de agua: se conecta con un código QR o por cable USB, sin instalar nada en el celular. Graba en MP4, toma fotos y funciona como cámara web con OBS.',
+    usos: ['Cámara de documentos para mostrar lo que escribes a mano', 'Mejor imagen en Meet, Zoom y Teams', 'Grabar videoclases con la cámara del celular'],
+    etiquetas: ['celular', 'cámara', 'webcam', 'cámara web', 'QR', 'cámara virtual', 'OBS', 'DroidCam', 'cámara de documentos', 'grabar', 'foto', 'MP4', '4K', 'escritorio']
+  },
+  {
+    cat: 'crear', ic: '⏺', nombre: 'HE Rec', estado: 'disponible', publico: ['docentes'], escritorio: true,
+    ayuda: BASE + 'herec/', descarga: 'https://github.com/hectorescamillamath/herec/raw/main/descargas/HE-Rec-0.1.zip',
+    que: 'Grabador de pantalla, cámara y voz para Windows: pantalla completa, una zona o solo la cámara, burbuja de cámara, dibujo sobre la pantalla, pausa y atajos F8, F9 y F10.',
+    usos: ['Grabar videoclases con diapositivas, GeoGebra o Manim', 'Explicar señalando y dibujando sobre la pantalla', 'Videos cortos con tu cámara en una burbuja'],
+    etiquetas: ['grabar', 'pantalla', 'screencast', 'cámara', 'webcam', 'micrófono', 'dibujar', 'pausa', 'MP4', 'Loom', 'Camtasia', 'OBS', 'escritorio']
+  },
+  {
+    cat: 'crear', ic: '📝', nombre: 'HE Transcribe', estado: 'disponible', publico: ['docentes'], escritorio: true,
+    ayuda: BASE + 'hetranscribe/', descarga: 'https://github.com/hectorescamillamath/hetranscribe/raw/main/descargas/HE-Transcribe-0.1.zip',
+    que: 'Transcripción de audio y video a texto y subtítulos sin internet (Whisper): editor con reproductor, hablantes y exportación a TXT, SRT, VTT, Markdown y CSV.',
+    usos: ['Subtítulos para las videoclases de YouTube', 'Pasar a texto entrevistas o grupos focales de la investigación', 'Notas escritas de una clase grabada'],
+    etiquetas: ['transcribir', 'transcripción', 'subtítulos', 'SRT', 'VTT', 'voz a texto', 'Whisper', 'entrevistas', 'sin internet', 'escritorio']
+  },
+  {
+    cat: 'documentos', ic: '🔁', nombre: 'HE Convertir', estado: 'disponible', publico: ['docentes'], escritorio: true,
+    ayuda: BASE + 'heconvertir/', descarga: 'https://github.com/hectorescamillamath/heconvertir/raw/main/descargas/HE-Convertir-0.2.zip',
+    que: 'Conversor por lotes para Windows: videos a MP4 livianos o con tamaño máximo, audio a MP3, fotos a JPG o WebP, imágenes a un solo PDF y audio de videos de YouTube desde su enlace.',
+    usos: ['Dejar una clase grabada por debajo del límite de Moodle', 'Sacar el audio de un video o de un enlace de YouTube', 'Reducir fotos del celular o unirlas en un PDF'],
+    etiquetas: ['convertir', 'comprimir', 'video', 'audio', 'imagen', 'MP4', 'MP3', 'JPG', 'WebP', 'GIF', 'PDF', 'Moodle', 'WhatsApp', 'YouTube', 'enlace', 'descargar audio', 'yt-dlp', 'escritorio']
+  },
+  {
+    cat: 'planear', ic: '📚', nombre: 'HE Biblio', estado: 'disponible', publico: ['docentes'], escritorio: true,
+    ayuda: BASE + 'hebiblio/', descarga: 'https://github.com/hectorescamillamath/hebiblio/raw/main/descargas/HE-Biblio-0.1.zip',
+    que: 'Catálogo de la biblioteca personal para Windows: búsqueda dentro de los libros, temas automáticos, repetidos, orden de carpetas con deshacer, citas APA 7 y notas para Obsidian. Nunca borra un libro.',
+    usos: ['Encontrar en segundos el libro o artículo que necesitas', 'Organizar la biblioteca por temas sin perder archivos', 'Citas APA, BibTeX y RIS para la tesis'],
+    etiquetas: ['biblioteca', 'libros', 'PDF', 'EPUB', 'catálogo', 'buscar', 'APA', 'BibTeX', 'RIS', 'Zotero', 'Obsidian', 'repetidos', 'tesis', 'escritorio']
+  },
+  {
+    cat: 'crear', ic: '🎙', nombre: 'Libretos', estado: 'disponible', publico: ['docentes'],
+    url: BASE + 'libretos/',
+    que: 'Lector de libretos para el celular: abre los libretos (.md) de las videoclases y avanza a medida que los lees en voz alta.',
+    usos: ['Grabar videoclases', 'Videos para YouTube', 'Se instala en el celular como una app'],
+    etiquetas: ['teleprompter', 'video', 'libreto', 'grabación', 'YouTube', 'Manim', 'PWA']
+  },
+  {
+    cat: 'crear', ic: '📚', nombre: 'El Arte de Trabajar con Claude', estado: 'disponible', publico: ['docentes', 'estudiantes'],
+    url: BASE + 'guia-claude/',
+    que: 'Guía en formato libro sobre cómo trabajar con Claude.',
+    usos: ['Aprender a usar la inteligencia artificial', 'Compartir con colegas'],
+    etiquetas: ['guía', 'Claude', 'inteligencia artificial', 'libro']
+  },
+  {
+    cat: 'evaluar', ic: '🎓', nombre: 'Portal de Calificaciones', estado: 'disponible', publico: ['docentes', 'estudiantes'],
+    url: BASE + 'calificaciones2026/',
+    que: 'Portal de consulta de calificaciones 2026.',
+    usos: ['Consulta de notas', 'Seguimiento del curso'],
+    etiquetas: ['calificaciones', 'notas', '2026']
+  },
+  {
+    cat: 'ensenar', ic: '⚖', nombre: 'Balanza de dos brazos', estado: 'disponible', publico: ['docentes', 'estudiantes'],
+    url: BASE + 'balanza1/',
+    que: 'Balanza interactiva de dos brazos para trabajar el equilibrio y la igualdad.',
+    usos: ['Introducir ecuaciones con la idea de equilibrio', 'Actividad manipulable en clase'],
+    etiquetas: ['balanza', 'ecuaciones', 'igualdad', 'equilibrio']
+  },
+  {
+    cat: 'ensenar', ic: '〰', nombre: 'ONDA — Monitor de señal', estado: 'disponible', publico: ['docentes', 'estudiantes'],
+    url: BASE + 'ondas/',
+    que: 'Monitor que muestra en tiempo real la onda de la señal de audio captada por el micrófono.',
+    usos: ['Visualizar funciones periódicas y ondas', 'Relacionar el sonido con la trigonometría'],
+    etiquetas: ['ondas', 'sonido', 'audio', 'trigonometría', 'física', 'seno']
+  },
+  {
+    cat: 'practicar', ic: '➗', nombre: 'RufinoMathDigital', estado: 'disponible', publico: ['estudiantes'],
+    url: BASE + 'RufinoMathDigital/',
+    que: 'Desafío de agilidad mental contra el reloj: sumas, restas, multiplicaciones y divisiones, con niveles, rachas y ranking.',
+    usos: ['Práctica cronometrada de operaciones', 'Retos y concursos en clase', 'Se juega también en el celular'],
+    etiquetas: ['operaciones', 'práctica', 'cálculo', 'Rufino']
+  },
+  {
+    cat: 'practicar', ic: '🍎', nombre: 'FrutiFracciones', estado: 'disponible', publico: ['estudiantes'],
+    url: BASE + 'fraccionesfrutales/',
+    que: 'Aprende a sumar, restar, multiplicar y dividir fracciones con frutas cortadas en partes iguales.',
+    usos: ['Introducir operaciones con fracciones', 'Práctica visual para primaria y bachillerato'],
+    etiquetas: ['fracciones', 'suma', 'resta', 'multiplicación', 'división', 'frutas']
+  },
+  {
+    cat: 'practicar', ic: '💰', nombre: '¿Quién quiere ser trigonométrico?', estado: 'disponible', publico: ['estudiantes'],
+    url: BASE + 'qqstrigonometrico/',
+    que: 'Concurso de preguntas al estilo «¿Quién quiere ser millonario?», con escalera de premios y preguntas al azar.',
+    usos: ['Repaso de trigonometría en grupo', 'Cierre de unidad con dinámica de juego'],
+    etiquetas: ['trigonometría', 'juego', 'concurso', 'repaso', 'millonario']
+  },
+  {
+    cat: 'practicar', ic: '🎲', nombre: '¡Matemáticas Divertidas!', estado: 'disponible', publico: ['estudiantes'],
+    url: BASE + 'LuciayGabriel/',
+    que: 'Juego de matemáticas para niños con selección de jugador.',
+    usos: ['Práctica de matemáticas en casa'],
+    etiquetas: ['niños', 'juego', 'matemáticas divertidas']
+  },
+  {
+    cat: 'planear', ic: '🏫', nombre: 'Aula virtual Matemáticas 10° RJC', estado: 'disponible', publico: ['docentes', 'estudiantes'],
+    url: BASE + 'Matematicas2026RJC/',
+    que: 'Aula virtual del curso de Matemáticas 10° conectada con Google Sheets para notas y contenidos.',
+    usos: ['Publicar contenidos del curso', 'Consultar notas de estudiantes'],
+    etiquetas: ['aula virtual', 'grado 10', 'Google Sheets', 'RJC', 'curso']
+  },
+  {
+    cat: 'documentos', ic: '🧰', nombre: 'Herramientas PDF', estado: 'disponible', publico: ['docentes', 'estudiantes'],
+    url: BASE + 'pdfs/', ayuda: BASE + 'pdfs/ayuda.html',
+    que: 'Nueve herramientas para PDF que funcionan sin subir tus archivos: unir, dividir, comprimir, firmar y más.',
+    usos: ['Entregar trabajos en un solo PDF', 'Reducir el tamaño para subirlo a una plataforma', 'Firmar documentos'],
+    atajos: [['Unir', 'unir'], ['Organizar', 'organizar'], ['Dividir', 'dividir'], ['Comprimir', 'comprimir'], ['Imágenes a PDF', 'imagenes'], ['PDF a imágenes', 'aimagen'], ['Numerar', 'numerar'], ['Marca de agua', 'marca'], ['Firmar', 'firmar']],
+    etiquetas: ['PDF', 'unir', 'dividir', 'comprimir', 'firma', 'imágenes', 'JPG', 'escaneo', 'marca de agua', 'numerar']
+  },
+  {
+    cat: 'planear', ic: '🗂', nombre: 'Planeador de clases', estado: 'proximamente', publico: ['docentes'],
+    que: 'Planeación semana a semana con temas, objetivos, recursos y evaluaciones, exportable al formato institucional.',
+    usos: ['Sílabo del semestre', 'Reutilizar la planeación', 'Compartir con coordinación'],
+    etiquetas: ['planeación', 'sílabo', 'semestre', 'objetivos']
+  },
+  {
+    cat: 'planear', ic: '🔎', nombre: 'Banco de recursos', estado: 'proximamente', publico: ['docentes', 'estudiantes'],
+    que: 'Buscador de tus materiales (videos, guías, applets y quices) por tema, curso y nivel.',
+    usos: ['Encontrar material rápido', 'Recomendar recursos a estudiantes', 'Organizar varios cursos'],
+    etiquetas: ['recursos', 'videos', 'guías', 'buscador', 'razonamiento cuantitativo', 'cálculo']
+  }
+];
+
+
+/* ---------- Directorio de todos los repositorios ----------
+   [nombre del repositorio, descripción, fecha de última actualización, enlace, dirección propia (opcional)]
+   enlace: true = tiene sitio web · 'manual' = el repositorio es el manual de una app de escritorio */
+const REPOS = [
+  ['hectorescamillamath.github.io', 'Este portal de herramientas', '2026-12-28', true, BASE],
+  ['RufinoMathDigital', 'RufinoMathDigital: agilidad mental con las cuatro operaciones', '2026-12-28', true],
+  ['hecam', 'Manual de HE Cam (el celular como cámara del computador, escritorio)', '2026-12-17', 'manual'],
+  ['hecharacter', 'Manual de HE Character (captura de movimiento con cámara para personajes, escritorio)', '2026-12-15', 'manual'],
+  ['hevideo', 'Manual de HE Video (editor de video y audio, escritorio)', '2026-12-12', 'manual'],
+  ['heconvertir', 'Manual de HE Convertir (conversión de video, audio, imágenes y audio desde enlaces, escritorio)', '2026-12-12', 'manual'],
+  ['iqtest', 'Perfil Cognitivo: prueba adaptativa por edad de fortalezas y debilidades', '2026-12-12', true],
+  ['heanimate', 'Manual de HE Animate (animación de personajes, escritorio) y tutorial para crear personajes', '2026-12-15', 'manual'],
+  ['herec', 'Manual de HE Rec (grabador de pantalla y cámara, escritorio)', '2026-12-11', 'manual'],
+  ['hetranscribe', 'Manual de HE Transcribe (transcripción y subtítulos, escritorio)', '2026-12-11', 'manual'],
+  ['hebiblio', 'Manual de HE Biblio (catálogo de biblioteca personal, escritorio)', '2026-12-11', 'manual'],
+  ['heimagen', 'Manual de HE Imagen (editor de imágenes con IA, escritorio)', '2026-12-10', 'manual'],
+  ['guia-claude', 'Guía «El Arte de Trabajar con Claude»', '2026-12-08', true],
+  ['pdfs', 'Herramientas PDF (unir, dividir, comprimir, firmar…)', '2026-11-23', true],
+  ['PreguntasMoodle', 'Generador de preguntas aleatorias para Moodle', '2026-11-23', true],
+  ['statista', 'EstadísticaWeb: análisis estadístico tipo SPSS', '2026-11-21', true],
+  ['libretos', 'Lector de libretos para grabar videoclases', '2026-11-18', true],
+  ['balanza1', 'Balanza de dos brazos interactiva', '2026-11-10', true],
+  ['Matematicas2026RJC', 'Aula virtual Matemáticas 10° RJC', '2026-10-26', true],
+  ['fraccionesfrutales', 'FrutiFracciones: operaciones con fracciones', '2026-10-09', true],
+  ['calificaciones2026', 'Portal de Calificaciones 2026', '2026-08-26', true],
+  ['ondas', 'ONDA: monitor de señal de audio', '2026-08-24', true],
+  ['qqstrigonometrico', '¿Quién quiere ser trigonométrico?', '2026-08-21', true],
+  ['LuciayGabriel', '¡Matemáticas Divertidas! (juego infantil)', '2026-05-31', true],
+];
+const GH = 'https://github.com/hectorescamillamath/';
+const fechaCorta = f => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+function pintarRepos(q) {
+  const filas = REPOS.filter(([n, d]) => !q || norm(n + ' ' + d).includes(q));
+  document.getElementById('tablaRepos').innerHTML = filas.map(([n, d, f, sitio, propia]) => {
+    const url = propia || BASE + n + '/';
+    const enlace = sitio === 'manual' ? `<a href="${BASE + n}/">📘 Manual</a>` : sitio ? `<a href="${url}">🌐 Sitio</a>` : '';
+    return `<tr><td class="rep">${esc(n)}</td><td class="${sitio ? '' : 'vac'}">${esc(d)}</td><td class="fecha">${fechaCorta(f)}</td>
+      <td class="enl">${enlace}<a href="${GH + n}">⌨ Código</a></td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="vac">Ningún repositorio coincide con la búsqueda.</td></tr>';
+  document.getElementById('directorio').style.display = filas.length || !q ? '' : 'none';
+}
+
+/* ---------- interfaz ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const color = id => `var(--c-${id})`;
+let publico = 'todos';
+
+document.getElementById('intenciones').innerHTML = CATEGORIAS.map(c => {
+  const n = HERRAMIENTAS.filter(h => h.cat === c.id).length, d = HERRAMIENTAS.filter(h => h.cat === c.id && h.estado === 'disponible').length;
+  return `<a class="intencion" href="#${c.id}" style="--c:${color(c.id)}"><span class="verbo">${c.ic} ${c.verbo}</span><span class="para">${esc(c.para)}</span><span class="cuenta">${d ? `${d} disponible${d > 1 ? 's' : ''}` : 'Próximamente'}${n > d && d ? ` · ${n - d} en camino` : ''}</span></a>`;
+}).join('') + `<a class="intencion" href="#directorio" style="--c:var(--azul)"><span class="verbo">🗃 Todo</span><span class="para">Todos los repositorios</span><span class="cuenta">${REPOS.length} repositorios</span></a>`;
+
+function tarjeta(h) {
+  const disp = h.estado === 'disponible';
+  const corta = h.que.split(/(?<=[.:])\s/)[0].replace(/[.:]$/, '');
+  const principal = !disp ? null : (h.url || h.ayuda);   // siempre el sitio web (la descarga está dentro de cada sitio)
+  const nombre = principal ? `<a class="nom" href="${principal}">${esc(h.nombre)}</a>` : `<span class="nom">${esc(h.nombre)}</span>`;
+  const enls = !disp ? '<span class="mini">Próximamente</span>'
+    : [h.escritorio ? '<span class="mini" title="App de escritorio para Windows">💻</span>' : '',
+       h.ayuda && h.ayuda !== principal ? `<a href="${h.ayuda}">📘 Manual</a>` : '',
+       ...(h.atajos || []).map(([t, a]) => `<a href="${/^https?:/.test(a) ? a : h.url + '#' + a}">${esc(t)}</a>`)].join('');
+  return `<li class="item ${disp ? 'disp' : 'prox'}" style="--c:${color(h.cat)}">
+    <span class="ic" aria-hidden="true">${h.ic}</span>${nombre}
+    <span class="corta">${esc(corta)}</span>
+    <span class="enls">${enls}</span>
+    <div class="detalle" role="tooltip">${esc(h.que)}<ul>${h.usos.map(u => `<li>${esc(u)}</li>`).join('')}</ul></div>
+  </li>`;
+}
+
+function pintar() {
+  const q = norm(document.getElementById('buscar').value.trim());
+  const solo = document.getElementById('soloDisp').checked;
+  let total = 0;
+  document.getElementById('catalogo').innerHTML = CATEGORIAS.map(c => {
+    const hs = HERRAMIENTAS.filter(h => h.cat === c.id)
+      .filter(h => publico === 'todos' || h.publico.includes(publico))
+      .filter(h => !solo || h.estado === 'disponible')
+      .filter(h => !q || norm([h.nombre, h.que, ...h.usos, ...h.etiquetas, ...(h.atajos || []).map(a => a[0]), c.titulo].join(' ')).includes(q))
+      .sort((a, b) => (a.estado === 'disponible' ? 0 : 1) - (b.estado === 'disponible' ? 0 : 1));
+    total += hs.length;
+    if (!hs.length) return '';
+    return `<section class="cat" id="${c.id}" style="--c:${color(c.id)}"><div class="cat-cab"><span class="cat-ic" aria-hidden="true">${c.ic}</span><div><h2>${esc(c.titulo)}</h2><p>${esc(c.intencion)}</p></div></div><ul class="lista">${hs.map(tarjeta).join('')}</ul></section>`;
+  }).join('');
+  document.getElementById('vacio').style.display = total ? 'none' : 'block';
+  pintarRepos(q);
+}
+document.getElementById('buscar').addEventListener('input', pintar);
+document.getElementById('soloDisp').addEventListener('change', pintar);
+document.querySelectorAll('#publico .chip').forEach(b => b.onclick = () => {
+  publico = b.dataset.p;
+  document.querySelectorAll('#publico .chip').forEach(x => x.classList.toggle('act', x === b));
+  pintar();
+});
+pintar();
+
+/* Abrir en una pestaña nueva todo enlace que sale del portal (sitios, manuales, código, descargas).
+   Los enlaces internos (#categoría) siguen en la misma pestaña. */
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a[href]');
+  if (!a || a.getAttribute('href').startsWith('#')) return;
+  a.target = '_blank'; a.rel = 'noopener';
+}, true);
+</script>
 </body>
 </html>

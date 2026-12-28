@@ -1,20 +1,11 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Índice de herramientas para docentes
 
-# Run and deploy your AI Studio app
+Portal que reúne las aplicaciones web y de escritorio de Héctor Escamilla, agrupadas por intención: analizar, evaluar, enseñar, crear, gestionar documentos y planear.
 
-This contains everything you need to run your app locally.
+Para agregar o actualizar una herramienta, edita la lista `HERRAMIENTAS` al inicio del script en `index.html`.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1_42aN_cg0FZa-Vzm88OO-3mdZUTjbxFm
+**Abrir:** https://hectorescamillamath.github.io/
 
-## Run Locally
+Las carpetas `indice`, `mathdigital2`, `MathDigital3` y `md3` solo redirigen los enlaces antiguos a su nueva dirección.
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+La historia del portal cuando estaba en el repositorio `indice` está en la rama `archivo/indice`.
